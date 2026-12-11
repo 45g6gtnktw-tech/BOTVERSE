@@ -16,9 +16,9 @@ export default {
         env.BOT_HOSTING_API_KEY_2
       ].filter(Boolean);
 
-      if (keys.length === 0) {
+      if (keys.length === 0 || !env.DB) {
         return Response.json(
-          { success: false, error: "API keys are missing" },
+          { success: false, error: "Server configuration missing" },
           { status: 500 }
         );
       }
@@ -36,7 +36,7 @@ export default {
             );
 
             if (!response.ok) {
-              throw new Error(`Account ${index + 1} API error`);
+              throw new Error("Hosting API error");
             }
 
             const data = await response.json();
@@ -46,18 +46,34 @@ export default {
 
             return deployments.map(bot => ({
               id: bot.id,
-              name: bot.name,
               state: bot.state,
-              url: bot.url || null,
               runtime: bot.runtime || null,
               account: index + 1
             }));
           })
         );
 
+        const bots = results.flat();
+
+        const savedNames = await env.DB
+          .prepare("SELECT bot_id, custom_name FROM bot_names")
+          .all();
+
+        const nameMap = new Map(
+          (savedNames.results || []).map(
+            row => [row.bot_id, row.custom_name]
+          )
+        );
+
         return Response.json({
           success: true,
-          bots: results.flat()
+          bots: bots.map((bot, index) => ({
+            id: bot.id,
+            name: nameMap.get(bot.id) || `بوت ${index + 1}`,
+            state: bot.state,
+            runtime: bot.runtime,
+            account: bot.account
+          }))
         });
       } catch {
         return Response.json(
