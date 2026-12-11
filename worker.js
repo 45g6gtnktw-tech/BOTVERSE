@@ -9,15 +9,17 @@ function cookieValue(request, name) {
   return item ? item.slice(name.length + 1) : null;
 }
 
-function redirect(url, cookie) {
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: url,
-      "Set-Cookie": cookie,
-      "Cache-Control": "no-store"
-    }
+function redirect(url, cookies = []) {
+  const headers = new Headers({
+    Location: url,
+    "Cache-Control": "no-store"
   });
+
+  for (const cookie of (Array.isArray(cookies) ? cookies : [cookies])) {
+    headers.append("Set-Cookie", cookie);
+  }
+
+  return new Response(null, { status: 302, headers });
 }
 
 function json(data, status = 200) {
@@ -35,11 +37,9 @@ async function getSession(request, env) {
   const sessionId = cookieValue(request, "silver_hat_session");
   if (!sessionId || !env.DB) return null;
 
-  const session = await env.DB.prepare(
+  return await env.DB.prepare(
     "SELECT session_id, discord_id, username FROM sessions WHERE session_id = ? AND expires_at > ?"
   ).bind(sessionId, Date.now()).first();
-
-  return session || null;
 }
 
 export default {
@@ -54,8 +54,12 @@ export default {
     }
 
     if (url.pathname === "/auth/discord" && request.method === "GET") {
-      if (!env.DISCORD_CLIENT_ID || !env.DISCORD_REDIRECT_URI || !env.DB) {
-        return json({ success: false, error: "OAuth configuration missing" }, 500);
+      if (!env.DISCORD_CLIENT_ID || !env.DISCORD_REDIRECT_URI ||
+          !env.DB || !env.DISCORD_CLIENT_SECRET) {
+        return json({
+          success: false,
+          error: "OAuth configuration missing"
+        }, 500);
       }
 
       const state = crypto.randomUUID();
@@ -71,10 +75,9 @@ export default {
       discordUrl.searchParams.set("scope", "identify");
       discordUrl.searchParams.set("state", state);
 
-      return redirect(
-        discordUrl.toString(),
+      return redirect(discordUrl.toString(), [
         `oauth_state=${state}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600`
-      );
+      ]);
     }
 
     if (url.pathname === "/auth/discord/callback" && request.method === "GET") {
@@ -150,11 +153,10 @@ export default {
           now + SESSION_DURATION
         ).run();
 
-        return redirect(
-          "/",
-          `silver_hat_session=${sessionId}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`
-          + `, ${clearCookie("oauth_state")}`
-        );
+        return redirect("/", [
+          `silver_hat_session=${sessionId}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`,
+          clearCookie("oauth_state")
+        ]);
       } catch {
         return new Response("Login could not be completed", { status: 500 });
       }
@@ -206,7 +208,10 @@ export default {
       ].filter(Boolean);
 
       if (keys.length === 0 || !env.DB) {
-        return json({ success: false, error: "Server configuration missing" }, 500);
+        return json({
+          success: false,
+          error: "Server configuration missing"
+        }, 500);
       }
 
       try {
@@ -260,7 +265,10 @@ export default {
           }))
         });
       } catch {
-        return json({ success: false, error: "Could not load bots" }, 502);
+        return json({
+          success: false,
+          error: "Could not load bots"
+        }, 502);
       }
     }
 
