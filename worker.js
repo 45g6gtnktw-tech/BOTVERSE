@@ -69,7 +69,7 @@ export default {
           success: true,
           bots: bots.map((bot, index) => ({
             id: bot.id,
-            name: nameMap.get(bot.id) || `بوت ${index + 1}`,
+            name: nameMap.get(bot.id) || `Bot ${index + 1}`,
             state: bot.state,
             runtime: bot.runtime,
             account: bot.account
