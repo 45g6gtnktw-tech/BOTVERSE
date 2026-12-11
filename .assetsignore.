@@ -2,4 +2,4 @@
 .wrangler
 worker.js
 wrangler.jsonc
-package.json
+package.jso
