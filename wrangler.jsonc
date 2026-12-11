@@ -1,3 +1,4 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "botverse-site",
@@ -7,5 +8,12 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "silver-hat-db",
+      "database_id": "b85632ab-bd14-48cb-a205-4104dee57cd0"
+    }
+  ]
 }
