@@ -4,961 +4,361 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080910">
-  <meta name="description" content="BOTVERSE - منصة إدارة بوتات Discord باحترافية.">
-  <title>BOTVERSE | منصة البوتات</title>
-
+  <meta name="theme-color" content="#090a0d">
+  <meta name="description" content="Silver Hat - منصة احترافية لإدارة بوتات Discord ومشاريعك الرقمية.">
+  <title>Silver Hat | منصة إدارة البوتات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
-
     :root {
-      --bg: #080910;
-      --surface: #10111c;
-      --surface2: #151624;
-      --border: rgba(255,255,255,.08);
-      --text: #f5f5fa;
-      --muted: #9293a7;
-      --purple: #9270ff;
-      --purple2: #7049ed;
-      --green: #4cdb9a;
+      --bg: #090a0d;
+      --panel: #111318;
+      --panel2: #171a20;
+      --border: rgba(220,225,235,.11);
+      --silver: #d8dde5;
+      --muted: #9299a5;
+      --white: #f7f8fa;
+      --accent: #aeb7c5;
     }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'IBM Plex Sans Arabic', sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--white);
+      line-height: 1.8;
       overflow-x: hidden;
-      line-height: 1.7;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button {
-      font: inherit;
-    }
-
-    .container {
-      width: min(1120px, calc(100% - 40px));
-      margin: auto;
-    }
-
-    /* الخلفية */
-
-    .ambient {
-      position: absolute;
-      width: 600px;
-      height: 500px;
-      top: -220px;
-      right: 15%;
-      background: rgba(112,73,237,.19);
-      filter: blur(130px);
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .container { width: min(1160px, 90%); margin: auto; }
+    .top-glow {
+      position: absolute; top: -330px; left: 50%;
+      transform: translateX(-50%);
+      width: 850px; height: 600px;
+      background: radial-gradient(ellipse, rgba(185,195,210,.12), transparent 68%);
       pointer-events: none;
-      z-index: -1;
     }
-
-    .ambient-two {
-      position: absolute;
-      width: 400px;
-      height: 400px;
-      top: 650px;
-      left: -180px;
-      background: rgba(112,73,237,.09);
-      filter: blur(120px);
-      pointer-events: none;
-      z-index: -1;
-    }
-
-    /* شريط التنقل */
-
     header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(8,9,16,.82);
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9,10,13,.82);
       backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
-
-    .navbar {
-      height: 78px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
+    .nav {
+      min-height: 78px; display: flex; align-items: center;
+      justify-content: space-between; gap: 25px;
     }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: 1px;
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      font-size: 21px; font-weight: 700; letter-spacing: 1px;
     }
-
-    .logo-icon {
-      width: 39px;
-      height: 39px;
-      border-radius: 12px;
-      background: linear-gradient(145deg, #a58aff, #6541db);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 5px 25px rgba(128,91,255,.3);
-      font-size: 20px;
+    .brand-mark {
+      width: 39px; height: 39px; border: 1px solid #747e8d;
+      color: #e5e9ef; display: grid; place-items: center;
+      border-radius: 12px; font-size: 22px;
+      background: linear-gradient(145deg,#292e37,#101217);
+      box-shadow: 0 0 25px rgba(190,200,215,.08);
     }
-
-    .logo span {
-      color: var(--purple);
+    .brand span:last-child { color: #c5ccd7; }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: 14px; }
+    .nav-links a:hover { color: white; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center;
+      gap: 8px; padding: 11px 20px; border-radius: 10px;
+      font-size: 14px; font-weight: 600; transition: .2s;
+      cursor: pointer; border: 1px solid var(--border);
     }
-
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 32px;
+    .btn-primary {
+      color: #101216;
+      background: linear-gradient(135deg,#f0f2f5,#aeb7c5);
+      border-color: transparent;
     }
-
-    nav a {
-      color: var(--muted);
-      font-size: 14px;
-      transition: .2s;
-    }
-
-    nav a:hover {
-      color: white;
-    }
-
-    .nav-button {
-      background: rgba(146,112,255,.12);
-      color: #c3b3ff;
-      border: 1px solid rgba(146,112,255,.3);
-      padding: 10px 19px;
-      border-radius: 10px;
-      font-size: 13px;
-      transition: .2s;
-    }
-
-    .nav-button:hover {
-      background: rgba(146,112,255,.22);
-    }
-
-    .menu-toggle {
-      display: none;
-      border: 1px solid var(--border);
-      color: white;
-      background: var(--surface);
-      border-radius: 9px;
-      padding: 8px 12px;
-      cursor: pointer;
-    }
-
-    /* القسم الرئيسي */
-
-    .hero {
-      position: relative;
-      padding: 105px 0 90px;
-      text-align: center;
-    }
-
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px #cbd3e022; }
+    .btn-outline { color: #e1e5eb; background: #ffffff05; }
+    .btn-outline:hover { background: #ffffff10; border-color: #aeb7c566; }
+    .menu-btn { display: none; background: none; color: white; border: 0; font-size: 25px; cursor: pointer; }
+    .hero { position: relative; padding: 105px 0 85px; text-align: center; }
     .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      border: 1px solid rgba(146,112,255,.25);
-      background: rgba(146,112,255,.08);
-      color: #c3b3ff;
-      padding: 8px 15px;
-      border-radius: 30px;
-      font-size: 12px;
-      margin-bottom: 28px;
+      display: inline-flex; align-items: center; gap: 9px;
+      border: 1px solid var(--border); border-radius: 30px;
+      padding: 6px 15px; color: #c1c8d2; font-size: 12px;
+      background: #ffffff06; margin-bottom: 25px;
     }
-
-    .eyebrow-dot {
-      width: 7px;
-      height: 7px;
-      background: var(--green);
-      border-radius: 50%;
-      box-shadow: 0 0 12px var(--green);
+    .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #cbd3df; box-shadow: 0 0 12px #cbd3df; }
+    h1 { font-size: clamp(38px,6vw,67px); line-height: 1.35; font-weight: 700; letter-spacing: -1.8px; }
+    h1 span {
+      background: linear-gradient(90deg,#fff,#aab4c3 55%,#707b8c);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-
-    .hero h1 {
-      font-size: clamp(39px, 7vw, 72px);
-      line-height: 1.25;
-      font-weight: 700;
-      letter-spacing: -2px;
-      max-width: 850px;
-      margin: auto;
-    }
-
-    .gradient-text {
-      background: linear-gradient(100deg, #b7a4ff, #815bfa, #d2aaff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero p {
-      max-width: 620px;
-      margin: 24px auto 32px;
-      color: var(--muted);
-      font-size: 16px;
-      line-height: 2;
-    }
-
-    .hero-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 13px;
-      flex-wrap: wrap;
-    }
-
-    .primary-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      background: linear-gradient(110deg, #9471ff, #7049ed);
-      color: white;
-      padding: 14px 25px;
-      border-radius: 11px;
-      font-weight: 600;
-      font-size: 14px;
-      box-shadow: 0 8px 30px rgba(112,73,237,.25);
-      transition: .25s;
-    }
-
-    .primary-button:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 35px rgba(112,73,237,.4);
-    }
-
-    .secondary-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,.025);
-      color: #dddde8;
-      padding: 14px 25px;
-      border-radius: 11px;
-      font-size: 14px;
-      transition: .2s;
-    }
-
-    .secondary-button:hover {
-      border-color: rgba(146,112,255,.5);
-      background: rgba(146,112,255,.06);
-    }
-
-    /* معاينة المنصة */
-
+    .hero p { max-width: 650px; margin: 20px auto 30px; color: var(--muted); font-size: 16px; }
+    .hero-buttons { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .preview-wrap { max-width: 900px; margin: 75px auto 0; position: relative; }
     .preview {
-      margin: 75px auto 0;
-      max-width: 900px;
-      background: linear-gradient(145deg, #191a29, #0e0f18);
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 19px;
-      padding: 13px;
-      box-shadow: 0 30px 100px rgba(0,0,0,.45);
+      background: linear-gradient(145deg,#191d25,#0d0f14);
+      border: 1px solid #c5cedc25; border-radius: 18px;
+      padding: 15px; box-shadow: 0 30px 100px #0009, 0 0 60px #b8c3d20a;
       text-align: right;
     }
-
-    .preview-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px 17px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .window-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .window-dots i {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #393a4c;
-    }
-
-    .preview-label {
-      color: #77798f;
-      font-size: 11px;
-      direction: ltr;
-    }
-
-    .preview-content {
-      display: grid;
-      grid-template-columns: 1fr 1.5fr;
-      gap: 13px;
-      padding: 14px 5px 5px;
-    }
-
-    .preview-card {
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: rgba(255,255,255,.025);
-      padding: 19px;
-    }
-
-    .preview-card h3 {
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
-    .preview-number {
-      font-size: 31px;
-      font-weight: 700;
-    }
-
-    .preview-small {
-      color: var(--muted);
-      font-size: 11px;
-      margin-top: 4px;
-    }
-
-    .preview-chart {
-      height: 72px;
-      display: flex;
-      align-items: end;
-      gap: 8px;
-      margin-top: 15px;
-    }
-
-    .preview-chart span {
-      flex: 1;
-      border-radius: 5px 5px 2px 2px;
-      background: linear-gradient(to top, #6845d6, #a58aff);
-      opacity: .8;
-    }
-
-    .preview-chart span:nth-child(1) { height: 35%; }
-    .preview-chart span:nth-child(2) { height: 55%; }
-    .preview-chart span:nth-child(3) { height: 42%; }
-    .preview-chart span:nth-child(4) { height: 78%; }
-    .preview-chart span:nth-child(5) { height: 62%; }
-    .preview-chart span:nth-child(6) { height: 95%; }
-    .preview-chart span:nth-child(7) { height: 72%; }
-
-    .preview-status {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-    }
-
-    .preview-status:last-child {
-      border-bottom: none;
-    }
-
-    .status {
-      color: var(--green);
-      font-size: 11px;
-    }
-
-    /* العناوين */
-
-    .section {
-      padding: 75px 0;
-    }
-
-    .section-heading {
-      text-align: center;
-      margin-bottom: 42px;
-    }
-
-    .section-tag {
-      color: var(--purple);
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .section-heading h2 {
-      font-size: clamp(27px, 4vw, 38px);
-      margin-bottom: 12px;
-    }
-
-    .section-heading p {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    /* البوتات */
-
-    .bots-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-    }
-
-    .bot-card {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(145deg, #151624, #0e0f18);
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      padding: 27px;
-      transition: .3s;
-    }
-
-    .bot-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(146,112,255,.4);
-      box-shadow: 0 15px 45px rgba(0,0,0,.25);
-    }
-
-    .bot-card::after {
-      content: "";
-      position: absolute;
-      width: 170px;
-      height: 170px;
-      top: -110px;
-      left: -80px;
-      background: rgba(146,112,255,.13);
-      filter: blur(45px);
-      pointer-events: none;
-    }
-
-    .bot-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 25px;
-    }
-
-    .bot-icon {
-      width: 55px;
-      height: 55px;
-      display: grid;
-      place-items: center;
-      background: rgba(146,112,255,.13);
-      border: 1px solid rgba(146,112,255,.22);
-      border-radius: 15px;
-      font-size: 25px;
-    }
-
-    .coming-soon {
-      font-size: 10px;
-      color: #c4b3ff;
-      background: rgba(146,112,255,.1);
-      border: 1px solid rgba(146,112,255,.2);
-      padding: 6px 10px;
-      border-radius: 20px;
-    }
-
-    .bot-card h3 {
-      font-size: 20px;
-      margin-bottom: 9px;
-      direction: ltr;
-      text-align: right;
-    }
-
-    .bot-card p {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 2;
-      min-height: 52px;
-    }
-
-    .bot-footer {
-      border-top: 1px solid var(--border);
-      margin-top: 22px;
-      padding-top: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #b6a6ff;
-      font-size: 12px;
-    }
-
-    /* المميزات */
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-    }
-
-    .feature-card {
-      padding: 24px;
-      background: rgba(255,255,255,.025);
-      border: 1px solid var(--border);
-      border-radius: 15px;
+    .preview-top { display: flex; align-items: center; justify-content: space-between; padding: 5px 5px 17px; border-bottom: 1px solid var(--border); }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 8px; height: 8px; border-radius: 50%; background: #646b77; }
+    .preview-body { display: grid; grid-template-columns: 1fr 2.2fr; gap: 13px; padding-top: 14px; }
+    .side, .main-preview { background: #0d1015; border: 1px solid var(--border); border-radius: 12px; padding: 17px; }
+    .side-line { height: 9px; background: #ffffff12; border-radius: 8px; margin: 15px 0; }
+    .side-line.active { background: #c4ccd8; width: 75%; }
+    .preview-label { color: var(--muted); font-size: 12px; }
+    .preview-title { font-size: 19px; margin: 5px 0 17px; }
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .stat { padding: 15px; background: #ffffff06; border: 1px solid var(--border); border-radius: 10px; }
+    .stat strong { display: block; font-size: 22px; color: #e0e5ed; }
+    .stat small { color: var(--muted); font-size: 11px; }
+    .fake-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .status { color: #c7d5c9; background: #a5c9a512; padding: 3px 9px; border-radius: 20px; }
+    section { padding: 80px 0; }
+    .section-head { text-align: center; margin-bottom: 40px; }
+    .section-head .tag { color: #aeb7c5; font-size: 12px; letter-spacing: 2px; }
+    .section-head h2 { font-size: clamp(27px,4vw,38px); margin: 9px 0; }
+    .section-head p { color: var(--muted); font-size: 14px; }
+    .cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 17px; }
+    .card {
+      padding: 25px; border: 1px solid var(--border);
+      border-radius: 15px; background: linear-gradient(145deg,#15181e,#0e1014);
       transition: .25s;
     }
-
-    .feature-card:hover {
-      background: rgba(146,112,255,.055);
-      border-color: rgba(146,112,255,.25);
-    }
-
-    .feature-icon {
-      width: 43px;
-      height: 43px;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      background: rgba(146,112,255,.13);
-      font-size: 19px;
+    .card:hover { transform: translateY(-5px); border-color: #b9c4d344; }
+    .card-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 21px;
+      color: #dce2eb; background: #c4cedb12; border: 1px solid #c4cedb20;
       margin-bottom: 18px;
     }
-
-    .feature-card h3 {
-      font-size: 15px;
-      margin-bottom: 9px;
+    .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 13px; }
+    .projects { display: grid; grid-template-columns: repeat(2,1fr); gap: 18px; }
+    .project {
+      padding: 25px; border: 1px solid var(--border); border-radius: 15px;
+      background: #111318; display: flex; gap: 17px; align-items: flex-start;
     }
-
-    .feature-card p {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 2;
+    .project-icon {
+      min-width: 52px; height: 52px; display: grid; place-items: center;
+      border-radius: 13px; background: #ffffff0a; font-size: 23px;
     }
-
-    /* الدعوة الأخيرة */
-
+    .project h3 { font-size: 17px; }
+    .project p { color: var(--muted); font-size: 13px; margin: 5px 0 12px; }
+    .project a { color: #d0d7e2; font-size: 12px; }
     .cta {
-      padding: 45px 25px;
-      text-align: center;
-      background: linear-gradient(120deg, rgba(112,73,237,.16), rgba(146,112,255,.035));
-      border: 1px solid rgba(146,112,255,.2);
-      border-radius: 20px;
-      position: relative;
-      overflow: hidden;
+      text-align: center; padding: 55px 25px; border-radius: 20px;
+      border: 1px solid #c4cedb25;
+      background: radial-gradient(ellipse at top,#b9c4d21a,transparent 65%),#111318;
     }
-
-    .cta h2 {
-      font-size: clamp(25px, 4vw, 35px);
-      margin-bottom: 12px;
+    .cta h2 { font-size: clamp(25px,4vw,37px); }
+    .cta p { color: var(--muted); margin: 12px auto 22px; }
+    footer { border-top: 1px solid var(--border); padding: 25px 0; color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 18px; }
+    @media(max-width:800px) {
+      .nav-links { display: none; position: absolute; top: 78px; right: 0; left: 0; padding: 20px 5%; background: #101217; border-bottom: 1px solid var(--border); flex-direction: column; align-items: stretch; gap: 15px; }
+      .nav-links.open { display: flex; }
+      .menu-btn { display: block; }
+      .nav-actions .btn { display: none; }
+      .cards { grid-template-columns: repeat(2,1fr); }
     }
-
-    .cta p {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 24px;
-    }
-
-    /* التذييل */
-
-    footer {
-      margin-top: 85px;
-      border-top: 1px solid var(--border);
-      padding: 30px 0;
-    }
-
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-
-    .footer-inner p {
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 20px;
-    }
-
-    .footer-links a {
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .footer-links a:hover {
-      color: white;
-    }
-
-    /* الجوال */
-
-    @media (max-width: 760px) {
-      .container {
-        width: min(100% - 30px, 600px);
-      }
-
-      .navbar {
-        height: 68px;
-      }
-
-      .logo {
-        font-size: 18px;
-      }
-
-      .menu-toggle {
-        display: block;
-      }
-
-      nav {
-        display: none;
-        position: absolute;
-        top: 68px;
-        right: 0;
-        width: 100%;
-        padding: 20px;
-        background: #10111c;
-        border-bottom: 1px solid var(--border);
-        flex-direction: column;
-        align-items: stretch;
-        gap: 17px;
-      }
-
-      nav.open {
-        display: flex;
-      }
-
-      nav a {
-        padding: 7px;
-      }
-
-      .nav-button {
-        text-align: center;
-      }
-
-      .hero {
-        padding: 78px 0 55px;
-      }
-
-      .hero h1 {
-        letter-spacing: -1px;
-      }
-
-      .hero p {
-        font-size: 14px;
-      }
-
-      .preview {
-        margin-top: 50px;
-      }
-
-      .preview-content {
-        grid-template-columns: 1fr;
-      }
-
-      .bots-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .features-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .section {
-        padding: 55px 0;
-      }
-
-      .section-heading {
-        margin-bottom: 28px;
-      }
-
-      .footer-inner {
-        justify-content: center;
-        text-align: center;
-      }
-
-      .footer-links {
-        justify-content: center;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        transition-duration: .01ms !important;
-      }
+    @media(max-width:560px) {
+      .hero { padding: 75px 0 55px; }
+      .hero p { font-size: 14px; }
+      .preview-body { grid-template-columns: 1fr; }
+      .side { display: none; }
+      .stats { gap: 6px; }
+      .stat { padding: 10px; }
+      .stat strong { font-size: 18px; }
+      .cards, .projects { grid-template-columns: 1fr; }
+      section { padding: 60px 0; }
+      .footer-inner { justify-content: center; text-align: center; }
     }
   </style>
 </head>
-
 <body>
-
-  <div class="ambient"></div>
-  <div class="ambient-two"></div>
+  <div class="top-glow"></div>
 
   <header>
-    <div class="container navbar">
-
-      <a href="#" class="logo">
-        <div class="logo-icon">✦</div>
-        BOT<span>VERSE</span>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-mark">◇</span>
+        <span>SILVER HAT</span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
-        ☰
-      </button>
-
-      <nav id="mainNav">
-        <a href="#">الرئيسية</a>
-        <a href="#bots">البوتات</a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#home">الرئيسية</a>
         <a href="#features">المميزات</a>
-        <a href="#about">عن المنصة</a>
-        <a href="#bots" class="nav-button">استكشف البوتات ↗</a>
+        <a href="#projects">مشاريعنا</a>
+        <a href="#about">من نحن</a>
       </nav>
 
+      <div class="nav-actions">
+        <a class="btn btn-outline" href="#projects">استكشف المشاريع</a>
+        <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة">☰</button>
+      </div>
     </div>
   </header>
 
   <main>
-
-    <section class="hero">
+    <section class="hero" id="home">
       <div class="container">
-
-        <div class="eyebrow">
-          <span class="eyebrow-dot"></span>
-          عالم متكامل لإدارة بوتات Discord
-        </div>
-
-        <h1>
-          تحكّم في بوتاتك
-          <br>
-          من مكان واحد مع
-          <span class="gradient-text">BOTVERSE</span>
-        </h1>
-
+        <div class="eyebrow"><i></i> عالم من الحلول الرقمية</div>
+        <h1>إدارة أذكى.<br><span>تجربة أكثر احترافية.</span></h1>
         <p>
-          منصة واحدة تجمع أدواتك وبوتاتك في تجربة متكاملة.
-          إدارة أسهل، تنظيم أفضل، وتحكم أكثر في كل تفاصيل سيرفراتك.
+          مرحباً بك في Silver Hat، منصتك لإدارة واستكشاف مشاريع البوتات
+          والحلول الرقمية من مكان واحد، بتجربة بسيطة وهوية مختلفة.
         </p>
-
-        <div class="hero-actions">
-          <a href="#bots" class="primary-button">
-            استكشف البوتات <span>←</span>
-          </a>
-
-          <a href="#features" class="secondary-button">
-            اكتشف المميزات
-          </a>
+        <div class="hero-buttons">
+          <a href="#projects" class="btn btn-primary">اكتشف مشاريعنا ←</a>
+          <a href="#features" class="btn btn-outline">تعرف على المنصة</a>
         </div>
 
-        <div class="preview">
-
-          <div class="preview-top">
-            <div class="window-dots">
-              <i></i><i></i><i></i>
+        <div class="preview-wrap">
+          <div class="preview">
+            <div class="preview-top">
+              <strong>◇ SILVER HAT <span style="color:#858e9c;font-weight:400">/ Dashboard Preview</span></strong>
+              <div class="dots"><i></i><i></i><i></i></div>
             </div>
-            <span class="preview-label">BOTVERSE / OVERVIEW</span>
+            <div class="preview-body">
+              <aside class="side">
+                <div class="preview-label">القائمة الرئيسية</div>
+                <div class="side-line active"></div>
+                <div class="side-line"></div>
+                <div class="side-line"></div>
+                <div class="side-line"></div>
+                <div class="side-line"></div>
+              </aside>
+              <div class="main-preview">
+                <div class="preview-label">نظرة عامة</div>
+                <div class="preview-title">مساحة إدارة مشاريعك</div>
+                <div class="stats">
+                  <div class="stat"><strong>02</strong><small>مشاريع معروضة</small></div>
+                  <div class="stat"><strong>24/7</strong><small>تجربة المنصة</small></div>
+                  <div class="stat"><strong>∞</strong><small>إمكانيات التطوير</small></div>
+                </div>
+                <div style="margin-top:22px" class="preview-label">المشاريع</div>
+                <div class="fake-row"><span>System Bot</span><span class="status">مشروع</span></div>
+                <div class="fake-row"><span>Games Bot</span><span class="status">مشروع</span></div>
+                <div class="fake-row"><span>Silver Hat Platform</span><span class="status">المنصة</span></div>
+              </div>
+            </div>
           </div>
-
-          <div class="preview-content">
-
-            <div class="preview-card">
-              <h3>نظرة عامة</h3>
-              <div class="preview-number">BOTVERSE</div>
-              <div class="preview-small">منصة إدارة البوتات</div>
-
-              <div class="preview-chart">
-                <span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span>
-              </div>
-            </div>
-
-            <div class="preview-card">
-              <h3>مشاريعك</h3>
-
-              <div class="preview-status">
-                <span>System Bot</span>
-                <span class="status">● مشروع متاح</span>
-              </div>
-
-              <div class="preview-status">
-                <span>Games Bot</span>
-                <span class="status">● مشروع متاح</span>
-              </div>
-
-              <div class="preview-status">
-                <span>لوحة التحكم</span>
-                <span style="color:#c3b3ff">قريباً</span>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <section class="section" id="bots">
-      <div class="container">
-
-        <div class="section-heading">
-          <div class="section-tag">OUR PROJECTS</div>
-          <h2>اكتشف عالم البوتات</h2>
-          <p>مشاريع BOTVERSE المصممة لتطوير تجربة Discord الخاصة بك.</p>
-        </div>
-
-        <div class="bots-grid">
-
-          <article class="bot-card">
-
-            <div class="bot-top">
-              <div class="bot-icon">⚙️</div>
-              <span class="coming-soon">لوحة التحكم قريباً</span>
-            </div>
-
-            <h3>System Bot</h3>
-
-            <p>
-              بوت إدارة وتنظيم لسيرفر Discord، مع مجموعة من الأدوات
-              التي تساعدك على إدارة مجتمعك.
-            </p>
-
-            <div class="bot-footer">
-              <span>إدارة السيرفرات</span>
-              <span>استكشف ←</span>
-            </div>
-
-          </article>
-
-          <article class="bot-card">
-
-            <div class="bot-top">
-              <div class="bot-icon">🎮</div>
-              <span class="coming-soon">لوحة التحكم قريباً</span>
-            </div>
-
-            <h3>Games Bot</h3>
-
-            <p>
-              مجموعة ألعاب وتحديات تفاعلية تضيف المتعة
-              والمنافسة إلى سيرفر Discord الخاص بك.
-            </p>
-
-            <div class="bot-footer">
-              <span>الألعاب والتحديات</span>
-              <span>استكشف ←</span>
-            </div>
-
-          </article>
-
+          <div class="preview-label" style="text-align:center;margin-top:12px">معاينة شكلية للوحة التحكم — ليست لوحة تشغيل فعلية بعد</div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="features">
+    <section id="features">
       <div class="container">
-
-        <div class="section-heading">
-          <div class="section-tag">WHY BOTVERSE</div>
-          <h2>كل شيء في مكان واحد</h2>
-          <p>نعمل على بناء تجربة إدارة أكثر سهولة واحترافية.</p>
+        <div class="section-head">
+          <div class="tag">WHY SILVER HAT</div>
+          <h2>كل ما تحتاجه، في مكان واحد</h2>
+          <p>نعمل على تقديم تجربة رقمية تجمع بين البساطة والاحترافية.</p>
         </div>
-
-        <div class="features-grid">
-
-          <article class="feature-card">
-            <div class="feature-icon">✦</div>
-            <h3>تجربة موحدة</h3>
-            <p>اجمع مشاريعك وأدواتك في منصة واحدة منظمة.</p>
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon">◇</div>
+            <h3>واجهة احترافية</h3>
+            <p>تصميم واضح وأنيق يساعدك على الوصول إلى مشاريعك بسهولة.</p>
           </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">⌘</div>
-            <h3>إدارة سهلة</h3>
-            <p>واجهة واضحة تساعدك على الوصول إلى إعداداتك بسهولة.</p>
+          <article class="card">
+            <div class="card-icon">⚙</div>
+            <h3>إدارة مركزية</h3>
+            <p>فكرة منصة تجمع إدارة المشاريع والروابط في مساحة واحدة.</p>
           </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">♧</div>
-            <h3>قابلية للتطوير</h3>
-            <p>بنية قابلة لإضافة المزيد من البوتات والخدمات مستقبلاً.</p>
+          <article class="card">
+            <div class="card-icon">⌘</div>
+            <h3>قابلة للتطوير</h3>
+            <p>بنية قابلة لإضافة مزايا جديدة وتوسيع المنصة مستقبلاً.</p>
           </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">◈</div>
-            <h3>تصميم متجاوب</h3>
-            <p>تجربة استخدام مناسبة للجوال والكمبيوتر.</p>
+          <article class="card">
+            <div class="card-icon">♧</div>
+            <h3>تجربة مرنة</h3>
+            <p>الوصول إلى المشاريع والخدمات من واجهة موحدة.</p>
           </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">⌁</div>
-            <h3>تنظيم المشاريع</h3>
-            <p>تابع مشاريعك المختلفة من واجهة واحدة.</p>
+          <article class="card">
+            <div class="card-icon">◈</div>
+            <h3>هوية مميزة</h3>
+            <p>هوية بصرية داكنة بلمسات فضية تعكس طابع Silver Hat.</p>
           </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">⬡</div>
+          <article class="card">
+            <div class="card-icon">◎</div>
             <h3>تطوير مستمر</h3>
-            <p>مساحة لإضافة خصائص وخدمات جديدة مع الوقت.</p>
+            <p>مساحة قابلة للتحسين وإضافة خصائص جديدة مع نمو المشروع.</p>
           </article>
-
         </div>
       </div>
     </section>
 
-    <section class="section" id="about">
+    <section id="projects">
       <div class="container">
-
-        <div class="cta">
-          <h2>المستقبل يبدأ من هنا.</h2>
-          <p>
-            BOTVERSE في بداية رحلتها، والمزيد من الأدوات
-            والمميزات قادم في المراحل القادمة.
-          </p>
-
-          <a href="#bots" class="primary-button">
-            اكتشف مشاريعنا ←
-          </a>
+        <div class="section-head">
+          <div class="tag">OUR PROJECTS</div>
+          <h2>مشاريع Silver Hat</h2>
+          <p>مساحة مخصصة لاستعراض مشاريعنا الرقمية.</p>
         </div>
-
+        <div class="projects">
+          <article class="project">
+            <div class="project-icon">⚙</div>
+            <div>
+              <h3>System Bot</h3>
+              <p>بوت ديسكورد لإدارة السيرفر وتوفير أدوات تنظيمية.</p>
+              <a href="#contact">تفاصيل المشروع قريباً ←</a>
+            </div>
+          </article>
+          <article class="project">
+            <div class="project-icon">🎮</div>
+            <div>
+              <h3>Games Bot</h3>
+              <p>مجموعة ألعاب وتفاعلات تضيف تجربة ممتعة لسيرفر Discord.</p>
+              <a href="#contact">تفاصيل المشروع قريباً ←</a>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
+    <section id="about">
+      <div class="container">
+        <div class="cta" id="contact">
+          <div class="tag">SILVER HAT</div>
+          <h2>البداية من هنا.</h2>
+          <p>نبني مساحة رقمية تتطور مع أفكارنا ومشاريعنا.</p>
+          <a href="#projects" class="btn btn-primary">استكشف المشاريع</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
     <div class="container footer-inner">
-
-      <a href="#" class="logo">
-        <div class="logo-icon">✦</div>
-        BOT<span>VERSE</span>
-      </a>
-
-      <p>© 2026 BOTVERSE. جميع الحقوق محفوظة.</p>
-
+      <div class="brand"><span class="brand-mark">◇</span><span>SILVER HAT</span></div>
+      <div>© 2026 Silver Hat. جميع الحقوق محفوظة.</div>
       <div class="footer-links">
-        <a href="#about">عن المنصة</a>
-        <a href="#bots">البوتات</a>
-        <a href="#features">المميزات</a>
+        <a href="#home">الرئيسية</a>
+        <a href="#projects">المشاريع</a>
       </div>
-
     </div>
   </footer>
 
   <script>
-    const menuToggle = document.getElementById('menuToggle');
-    const mainNav = document.getElementById('mainNav');
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
 
-    menuToggle.addEventListener('click', () => {
-      mainNav.classList.toggle('open');
+    menuBtn.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
     });
 
-    mainNav.querySelectorAll('a').forEach(link => {
+    navLinks.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
-        mainNav.classList.remove('open');
+        navLinks.classList.remove('open');
       });
     });
   </script>
-
 </body>
 </html>
