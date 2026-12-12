@@ -159,10 +159,15 @@
     footer { border-top: 1px solid var(--border); padding: 25px 0; color: var(--muted); font-size: 12px; }
     .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
     .footer-links { display: flex; gap: 18px; }
+    .menu-btn { width:42px;height:42px;border:1px solid var(--border);border-radius:12px;align-items:center;justify-content:center;flex-direction:column;gap:5px;background:#ffffff08; }
+    .menu-btn span { display:block;width:19px;height:2px;border-radius:2px;background:#e7ebf2;transition:.2s; }
+    .menu-btn[aria-expanded="true"] span:first-child { transform:translateY(7px) rotate(45deg); }
+    .menu-btn[aria-expanded="true"] span:nth-child(2) { opacity:0; }
+    .menu-btn[aria-expanded="true"] span:last-child { transform:translateY(-7px) rotate(-45deg); }
     @media(max-width:800px) {
       .nav-links { display: none; position: absolute; top: 78px; right: 0; left: 0; padding: 20px 5%; background: #101217; border-bottom: 1px solid var(--border); flex-direction: column; align-items: stretch; gap: 15px; }
       .nav-links.open { display: flex; }
-      .menu-btn { display: block; }
+      .menu-btn { display: flex; }
       .nav-actions .btn { display: none; }
       .cards { grid-template-columns: repeat(2,1fr); }
     }
@@ -203,7 +208,7 @@
       <div class="nav-actions">
         <a class="btn btn-outline" href="/dashboard.html">لوحة التحكم</a>
         <a class="btn btn-primary" href="/auth/discord">دخول Discord</a>
-        <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة">☰</button>
+        <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-controls="navLinks" aria-expanded="false"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
@@ -371,7 +376,25 @@
     const navLinks = document.getElementById('navLinks');
 
     menuBtn.addEventListener('click', () => {
-      navLinks.classList.toggle('open');
+      const open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.setAttribute('aria-label', 'فتح القائمة');
+      });
+    });
+
+    document.addEventListener('click', event => {
+      if (!navLinks.contains(event.target) && !menuBtn.contains(event.target)) {
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.setAttribute('aria-label', 'فتح القائمة');
+      }
     });
 
     async function loadPublicLinks() {
