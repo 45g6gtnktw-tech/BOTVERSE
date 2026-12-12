@@ -192,8 +192,11 @@ async function logActivity(env, actorId, action, details = "") {
 }
 
 async function controlHostingBot(env, botId, account, action) {
-  const keys = [env.BOT_HOSTING_API_KEY, env.BOT_HOSTING_API_KEY_2].filter(Boolean);
-  const key = keys[Number(account) - 1];
+  const key = Number(account) === 1
+    ? env.BOT_HOSTING_API_KEY
+    : Number(account) === 2
+      ? env.BOT_HOSTING_API_KEY_2
+      : null;
 
   if (!key) throw new Error("Hosting account key unavailable");
 
@@ -205,15 +208,18 @@ async function controlHostingBot(env, botId, account, action) {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ action, waitSeconds: action === "stop" ? 0 : 20 })
+      body: JSON.stringify({
+        action,
+        waitSeconds: action === "stop" ? 0 : 20
+      })
     }
   );
 
   let data = {};
   try { data = await response.json(); } catch {}
 
-  if (!response.ok || data.ok === false) {
-    throw new Error("Hosting control request failed");
+  if (!response.ok || data.ok !== true) {
+    throw new Error(data.error || data.reason || "Hosting control request failed");
   }
 
   return data;
@@ -221,16 +227,16 @@ async function controlHostingBot(env, botId, account, action) {
 
 async function fetchHostingBots(env) {
   const keys = [
-    env.BOT_HOSTING_API_KEY,
-    env.BOT_HOSTING_API_KEY_2
-  ].filter(Boolean);
+    { key: env.BOT_HOSTING_API_KEY, account: 1 },
+    { key: env.BOT_HOSTING_API_KEY_2, account: 2 }
+  ].filter(item => item.key);
 
   if (!keys.length) {
     throw new Error("Hosting keys missing");
   }
 
   const results = await Promise.all(
-    keys.map(async (key, index) => {
+    keys.map(async ({ key, account }) => {
       const response = await fetch(
         "https://bot-hosting.net/api/v1/deployments",
         {
@@ -254,7 +260,7 @@ async function fetchHostingBots(env) {
         id: String(bot.id),
         state: bot.state || "unknown",
         runtime: bot.runtime || null,
-        account: index + 1
+        account
       }));
     })
   );
@@ -559,6 +565,12 @@ export default {
         }
 
         const result = await controlHostingBot(env, botId, bot.account, action);
+        await logActivity(
+          env,
+          actor.discord_id,
+          "bot_power",
+          `${action}:${botId}`
+        );
 
         return json({
           success: true,
