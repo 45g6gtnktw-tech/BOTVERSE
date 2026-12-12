@@ -422,6 +422,9 @@
         }
       });
 
+      // Some successful endpoints (such as logout) intentionally return HTTP 204 with no body.
+      if (response.status === 204) return {};
+
       let data;
 
       try {
