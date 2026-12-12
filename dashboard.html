@@ -506,6 +506,14 @@
                   : `<button type="button" disabled>الحالة: ${escapeHTML(status.label)}</button>`}
             </div>
             <div class="power-message" aria-live="polite"></div>
+            <button type="button" class="refresh-bots" data-details-toggle aria-expanded="false" style="margin:12px 0 14px">عرض تفاصيل البوت</button>
+            <div class="bot-extra" hidden style="padding:14px;border:1px solid #292c35;border-radius:10px;background:#0d0f14;margin-bottom:15px;line-height:2;color:#b8bfcb">
+              <div><strong>معرّف البوت:</strong> <span class="extra-id"></span></div>
+              <div><strong>الحساب المرتبط:</strong> <span class="extra-account"></span></div>
+              <div><strong>بيئة التشغيل:</strong> <span class="extra-runtime"></span></div>
+              <div><strong>الحالة الحالية:</strong> <span class="extra-state"></span></div>
+              <div><strong>آخر نشاط مسجل:</strong> <span class="extra-activity">يتم تحميل السجل...</span></div>
+            </div>
 
             <form class="rename" data-index="${index}">
               <input
@@ -530,6 +538,25 @@
       });
       document.querySelectorAll(".power-controls button[data-action]").forEach(button => {
         button.addEventListener("click", powerBot);
+      });
+      document.querySelectorAll("[data-details-toggle]").forEach(button => {
+        button.addEventListener("click", () => {
+          const card = button.closest(".bot");
+          const panel = card.querySelector(".bot-extra");
+          const opening = panel.hidden;
+          panel.hidden = !opening;
+          button.setAttribute("aria-expanded", String(opening));
+          button.textContent = opening ? "إخفاء التفاصيل" : "عرض تفاصيل البوت";
+          if (!opening) return;
+          panel.querySelector(".extra-id").textContent = card.dataset.id;
+          panel.querySelector(".extra-account").textContent = card.querySelector(".details span").textContent.replace("الحساب: ", "");
+          panel.querySelector(".extra-runtime").textContent = card.querySelectorAll(".details span")[1].textContent.replace("البيئة: ", "");
+          panel.querySelector(".extra-state").textContent = card.querySelector(".status").textContent.trim();
+          const recent = (window.silverHatActivity || []).find(item => String(item.details || "").includes(card.dataset.id));
+          panel.querySelector(".extra-activity").textContent = recent
+            ? activityLabel(recent.action) + " — " + new Date(recent.created_at).toLocaleString("ar-SA")
+            : "لا يوجد نشاط مسجل لهذا البوت.";
+        });
       });
     }
 
@@ -731,6 +758,7 @@
       try {
         const result = await api("/api/activity");
         const logs = result.logs || [];
+        window.silverHatActivity = logs;
         if (!logs.length) {
           list.innerHTML = '<div class="empty">لا توجد نشاطات مسجلة حتى الآن.</div>';
           return;
