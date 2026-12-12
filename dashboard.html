@@ -8,39 +8,47 @@
   <title>Silver Hat | لوحة التحكم</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    :root{--bg:#080a0f;--panel:#12151d;--panel2:#191e28;--line:#2a303d;--muted:#929baa;--silver:#dce2ec;--accent:#bfc9d8}
+    * { box-sizing:border-box;margin:0;padding:0; }
+    html{scroll-behavior:smooth}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    [hidden]{display:none!important}
 
     body {
       min-height: 100vh;
-      background:
-        radial-gradient(ellipse at top, #20232b 0%, #0b0c10 45%, #07080a 100%);
-      color: #f2f2f2;
-      font-family: Arial, sans-serif;
-      padding: 25px;
+      background:radial-gradient(ellipse at 50% -15%,#303746 0%,#11141c 34%,#080a0f 75%);
+      color:#f2f4f8;font-family:'IBM Plex Sans Arabic',Arial,sans-serif;padding:24px;
     }
 
     button, input {
       font: inherit;
     }
 
-    .container {
-      max-width: 1100px;
-      margin: auto;
-    }
+    .container{max-width:1180px;margin:auto}
+    .menu-toggle{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;color:#fff;cursor:pointer}
+    .menu-toggle span{width:19px;height:2px;background:#e8edf5;border-radius:2px;transition:.2s}
+    .menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(7px) rotate(45deg)}
+    .menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+    .menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-7px) rotate(-45deg)}
+    .menu-drawer{position:fixed;z-index:50;top:0;right:0;width:min(340px,88vw);height:100dvh;padding:24px;background:rgba(15,18,25,.97);border-left:1px solid var(--line);box-shadow:-25px 0 70px #0009;transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column;gap:10px}
+    .menu-drawer.open{transform:translateX(0)}
+    .menu-drawer a,.menu-drawer button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid transparent;border-radius:11px;background:transparent;color:#dce2ec;text-align:right;cursor:pointer}
+    .menu-drawer a:hover,.menu-drawer button:hover{background:#ffffff0a;border-color:var(--line)}
+    .drawer-backdrop{position:fixed;inset:0;background:#0009;z-index:49;opacity:0;pointer-events:none;transition:.2s}
+    .drawer-backdrop.open{opacity:1;pointer-events:auto}
+    .drawer-brand{font-size:19px;font-weight:800;letter-spacing:1px;padding:8px 5px 22px;border-bottom:1px solid var(--line);margin-bottom:8px}
+    .drawer-brand span{color:#9da9ba}
+    .drawer-spacer{flex:1}
+    .header-actions{display:flex;align-items:center;gap:12px}
+    .logo-mark{display:inline-grid;place-items:center;width:38px;height:38px;border:1px solid #687487;border-radius:12px;margin-left:9px;background:linear-gradient(145deg,#303846,#11151d);color:#eef2f8}
+    .logout{background:#191e28;border:1px solid #343c4b;color:#e3e8f0;padding:11px 18px;border-radius:10px;cursor:pointer;transition:.2s}
+    .logout:hover{background:#282f3b;border-color:#657186}
+    .menu-close{font-size:13px;color:#aeb8c8!important}
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      padding: 20px 0 30px;
-      border-bottom: 1px solid #252830;
-      margin-bottom: 35px;
-    }
+    header{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 0 22px;border-bottom:1px solid var(--line);margin-bottom:34px}
+    .logo{display:flex;align-items:center;font-size:22px;font-weight:800;letter-spacing:1.5px;color:#f0f3f8}
+    .logo span:last-child{color:#9da9ba}
 
     .logo {
       font-size: 25px;
@@ -53,23 +61,14 @@
       color: #858b98;
     }
 
-    .logout {
-      background: #191b21;
-      border: 1px solid #343740;
-      color: #ddd;
-      padding: 11px 18px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: .2s;
-    }
+    .logout{background:#191e28;border:1px solid #343c4b;color:#e3e8f0;padding:11px 18px;border-radius:10px;cursor:pointer;transition:.2s}
 
     .logout:hover {
       background: #292c35;
     }
 
-    .welcome {
-      margin-bottom: 30px;
-    }
+    .welcome{margin-bottom:30px;padding:27px 28px;border:1px solid #303746;border-radius:18px;background:linear-gradient(120deg,#1b202b,#11151d);box-shadow:0 18px 55px #0003}
+    .welcome:after{content:"SILVER HAT CONTROL CENTER";display:block;margin-top:12px;color:#8995a7;font-size:10px;letter-spacing:2px;direction:ltr;text-align:right}
 
     .welcome h1 {
       font-size: 30px;
@@ -89,12 +88,12 @@
     }
 
     .stat {
-      background: linear-gradient(145deg, #191b22, #101116);
-      border: 1px solid #292c35;
+      background:linear-gradient(145deg,#1b202a,#11151d);
+      border:1px solid #2b3341;
       padding: 23px;
-      border-radius: 15px;
+      border-radius:16px;box-shadow:0 12px 35px #0002;transition:.2s
     }
-
+    .stat:hover,.bot:hover{border-color:#657184;transform:translateY(-2px)}
     .stat small {
       color: #9297a3;
       display: block;
@@ -116,10 +115,8 @@
     }
 
     .bot {
-      background: linear-gradient(145deg, #191b22, #101116);
-      border: 1px solid #292c35;
-      border-radius: 15px;
-      padding: 22px;
+      background:linear-gradient(145deg,#1b202a,#11151d);
+      border:1px solid #2b3341;border-radius:16px;padding:23px;box-shadow:0 14px 40px #0002;transition:.2s
     }
 
     .bot-top {
@@ -246,8 +243,8 @@
       color: #ff9292;
     }
 
-    .link-panel {
-      margin-top: 42px;
+    .link-panel,.activity-panel {
+      margin-top:32px;
       padding: 22px;
       border: 1px solid #292c35;
       border-radius: 15px;
@@ -319,17 +316,20 @@
         padding: 15px;
       }
 
-      header {
-        padding-top: 10px;
-      }
+      header{padding-top:10px}
+      .logout{padding:10px 12px;font-size:12px}
+      .welcome{padding:22px 18px}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .stat:last-child{grid-column:1/-1}
 
       .welcome h1 {
         font-size: 25px;
       }
 
-      .bot {
-        padding: 17px;
-      }
+      .bot{padding:17px}
+      .details{gap:10px}
+      .activity-toolbar{align-items:flex-start;flex-direction:column}
+      .activity-toolbar button{width:100%}
 
       .bot-top {
         align-items: flex-start;
@@ -350,9 +350,22 @@
   <div class="container">
 
     <header>
-      <div class="logo">SILVER <span>HAT</span></div>
-      <button class="logout" id="logoutBtn">تسجيل الخروج</button>
+      <div class="logo"><span class="logo-mark">◇</span><span>SILVER <span>HAT</span></span></div>
+      <div class="header-actions">
+        <button class="logout" id="logoutBtn">تسجيل الخروج</button>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-controls="siteDrawer" aria-expanded="false"><span></span><span></span><span></span></button>
+      </div>
     </header>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <nav class="menu-drawer" id="siteDrawer" aria-label="القائمة الرئيسية" aria-hidden="true">
+      <div class="drawer-brand">◇ SILVER <span>HAT</span></div>
+      <a href="/">⌂ <span>الصفحة الرئيسية</span></a>
+      <a href="#bots">▣ <span>إدارة البوتات</span></a>
+      <a href="#links">↗ <span>روابط الموقع</span></a>
+      <a href="#activity">◷ <span>سجل النشاطات</span></a>
+      <div class="drawer-spacer"></div>
+      <button class="menu-close" id="drawerClose" type="button">إغلاق القائمة ×</button>
+    </nav>
 
     <section class="welcome">
       <h1>لوحة تحكم المالك</h1>
@@ -376,14 +389,14 @@
       </div>
     </section>
 
-    <h2 class="section-title">إدارة البوتات</h2>
+    <h2 class="section-title" id="bots">إدارة البوتات</h2>
     <div class="bot-toolbar"><button type="button" class="refresh-bots" id="refreshBotsBtn">تحديث الحالات</button></div>
 
     <div id="bots" class="bots">
       <div class="loading">جاري تحميل البوتات...</div>
     </div>
 
-    <section class="link-panel">
+    <section class="link-panel" id="links">
       <h2 class="section-title">إدارة روابط الموقع</h2>
       <p style="color:#9297a3;line-height:1.8">أضف روابط سيرفر الديسكورد والدعم والتواصل، وستظهر تلقائياً في الصفحة الرئيسية.</p>
       <form class="link-form" id="linkForm">
@@ -395,7 +408,7 @@
       <div class="link-list" id="linkList"><div class="loading">جاري تحميل الروابط...</div></div>
     </section>
 
-    <section class="activity-panel">
+    <section class="activity-panel" id="activity">
       <div class="activity-toolbar">
         <h2 class="section-title" style="margin:0">سجل النشاطات</h2>
         <button type="button" id="refreshActivityBtn">تحديث السجل</button>
@@ -411,6 +424,22 @@
 
   <script>
     const botsContainer = document.getElementById("bots");
+    const menuToggle = document.getElementById("menuToggle");
+    const siteDrawer = document.getElementById("siteDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    function setDrawer(open){
+      siteDrawer.classList.toggle("open",open);
+      drawerBackdrop.classList.toggle("open",open);
+      menuToggle.setAttribute("aria-expanded",String(open));
+      menuToggle.setAttribute("aria-label",open?"إغلاق القائمة":"فتح القائمة");
+      siteDrawer.setAttribute("aria-hidden",String(!open));
+      document.body.style.overflow=open?"hidden":"";
+    }
+    menuToggle.addEventListener("click",()=>setDrawer(!siteDrawer.classList.contains("open")));
+    drawerBackdrop.addEventListener("click",()=>setDrawer(false));
+    document.getElementById("drawerClose").addEventListener("click",()=>setDrawer(false));
+    siteDrawer.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>setDrawer(false)));
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")setDrawer(false)});
 
     async function api(url, options = {}) {
       const response = await fetch(url, {
