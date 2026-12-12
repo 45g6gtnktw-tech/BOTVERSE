@@ -234,6 +234,58 @@
       color: #ff9292;
     }
 
+    .link-panel {
+      margin-top: 42px;
+      padding: 22px;
+      border: 1px solid #292c35;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #191b22, #101116);
+    }
+    .link-form {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+    .link-form input {
+      min-width: 0;
+      background: #090a0e;
+      border: 1px solid #343740;
+      color: white;
+      padding: 12px;
+      border-radius: 9px;
+      outline: none;
+    }
+    .link-form input:focus { border-color: #aeb4c0; }
+    .link-list { display: grid; gap: 10px; }
+    .link-item {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 13px;
+      border: 1px solid #292c35;
+      border-radius: 10px;
+      background: #0d0f14;
+    }
+    .link-item span { overflow-wrap: anywhere; color: #cbd0da; font-size: 13px; }
+    .link-item a { color: #aeb7c5; font-size: 12px; overflow-wrap: anywhere; }
+    .link-item input {
+      width: 100%; min-width: 0; background: #090a0e;
+      border: 1px solid #343740; color: white; padding: 10px; border-radius: 8px;
+    }
+    .link-actions { display: flex; gap: 7px; }
+    .link-actions button {
+      border: 1px solid #454a56; background: #20232b; color: #eee;
+      padding: 9px 12px; border-radius: 8px; cursor: pointer;
+    }
+    .link-actions .delete-link { color: #ff9999; }
+    .link-message { min-height: 20px; color: #8fdca8; font-size: 13px; }
+    @media (max-width: 700px) {
+      .link-form, .link-item { grid-template-columns: 1fr; }
+      .link-actions button { flex: 1; }
+    }
+
     footer {
       text-align: center;
       color: #626875;
@@ -308,6 +360,18 @@
     <div id="bots" class="bots">
       <div class="loading">جاري تحميل البوتات...</div>
     </div>
+
+    <section class="link-panel">
+      <h2 class="section-title">إدارة روابط الموقع</h2>
+      <p style="color:#9297a3;line-height:1.8">أضف روابط سيرفر الديسكورد والدعم والتواصل، وستظهر تلقائياً في الصفحة الرئيسية.</p>
+      <form class="link-form" id="linkForm">
+        <input id="linkTitle" type="text" maxlength="80" placeholder="اسم الرابط — مثال: سيرفر الدعم" required>
+        <input id="linkUrl" type="url" placeholder="https://discord.gg/..." required>
+        <button class="save" id="linkSubmit" type="submit">إضافة الرابط</button>
+      </form>
+      <div class="link-message" id="linkMessage" aria-live="polite"></div>
+      <div class="link-list" id="linkList"><div class="loading">جاري تحميل الروابط...</div></div>
+    </section>
 
     <footer>
       SILVER HAT © 2026 — OWNER CONTROL PANEL
@@ -469,11 +533,104 @@
       }
     }
 
+    async function loadLinks() {
+      const list = document.getElementById("linkList");
+      try {
+        const result = await api("/api/links");
+        list.replaceChildren();
+        const links = result.links || [];
+        if (!links.length) {
+          list.innerHTML = '<div class="empty">ما أضفت أي روابط حتى الآن.</div>';
+          return;
+        }
+        for (const link of links) {
+          const row = document.createElement("div");
+          row.className = "link-item";
+          row.dataset.id = link.id;
+
+          const title = document.createElement("input");
+          title.value = link.title;
+          title.maxLength = 80;
+          title.setAttribute("aria-label", "اسم الرابط");
+
+          const url = document.createElement("input");
+          url.value = link.url;
+          url.type = "url";
+          url.setAttribute("aria-label", "عنوان الرابط");
+
+          const actions = document.createElement("div");
+          actions.className = "link-actions";
+          const save = document.createElement("button");
+          save.type = "button";
+          save.textContent = "حفظ";
+          save.addEventListener("click", async () => {
+            save.disabled = true;
+            try {
+              await api("/api/links/" + encodeURIComponent(link.id), {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title: title.value.trim(), url: url.value.trim() })
+              });
+              document.getElementById("linkMessage").textContent = "تم تحديث الرابط.";
+            } catch (error) {
+              document.getElementById("linkMessage").textContent = error.message;
+            } finally { save.disabled = false; }
+          });
+
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "delete-link";
+          remove.textContent = "حذف";
+          remove.addEventListener("click", async () => {
+            if (!confirm("هل تريد حذف هذا الرابط؟")) return;
+            remove.disabled = true;
+            try {
+              await api("/api/links/" + encodeURIComponent(link.id), { method: "DELETE" });
+              row.remove();
+              document.getElementById("linkMessage").textContent = "تم حذف الرابط.";
+              if (!list.children.length) list.innerHTML = '<div class="empty">ما أضفت أي روابط حتى الآن.</div>';
+            } catch (error) {
+              document.getElementById("linkMessage").textContent = error.message;
+              remove.disabled = false;
+            }
+          });
+
+          actions.append(save, remove);
+          row.append(title, url, actions);
+          list.append(row);
+        }
+      } catch (error) {
+        list.innerHTML = '<div class="error">' + escapeHTML(error.message) + '</div>';
+      }
+    }
+
+    document.getElementById("linkForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const title = document.getElementById("linkTitle").value.trim();
+      const url = document.getElementById("linkUrl").value.trim();
+      const button = document.getElementById("linkSubmit");
+      const message = document.getElementById("linkMessage");
+      button.disabled = true;
+      message.textContent = "جاري إضافة الرابط...";
+      try {
+        await api("/api/links", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, url })
+        });
+        event.currentTarget.reset();
+        message.textContent = "تمت إضافة الرابط بنجاح.";
+        await loadLinks();
+      } catch (error) {
+        message.textContent = error.message;
+      } finally { button.disabled = false; }
+    });
+
     async function loadDashboard() {
       try {
         const me = await api("/api/me");
 
-        if (!me.logged_in || me.role !== "owner") {
+        if (!me.logged_in || !["owner", "co_owner"].includes(me.role)) {
           location.replace("/");
           return;
         }
@@ -488,6 +645,7 @@
         }
 
         renderBots(result.bots || []);
+        await loadLinks();
 
       } catch (error) {
         if (error.message === "Unauthorized") {
