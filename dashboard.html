@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090c">
+  <title>Silver Hat | لوحة التحكم</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at top, #20232b 0%, #0b0c10 45%, #07080a 100%);
+      color: #f2f2f2;
+      font-family: Arial, sans-serif;
+      padding: 25px;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 20px 0 30px;
+      border-bottom: 1px solid #252830;
+      margin-bottom: 35px;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #e8e8e8;
+    }
+
+    .logo span {
+      color: #858b98;
+    }
+
+    .logout {
+      background: #191b21;
+      border: 1px solid #343740;
+      color: #ddd;
+      padding: 11px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .logout:hover {
+      background: #292c35;
+    }
+
+    .welcome {
+      margin-bottom: 30px;
+    }
+
+    .welcome h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: #9297a3;
+      line-height: 1.8;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 15px;
+      margin-bottom: 35px;
+    }
+
+    .stat {
+      background: linear-gradient(145deg, #191b22, #101116);
+      border: 1px solid #292c35;
+      padding: 23px;
+      border-radius: 15px;
+    }
+
+    .stat small {
+      color: #9297a3;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .stat strong {
+      font-size: 30px;
+    }
+
+    .section-title {
+      font-size: 21px;
+      margin-bottom: 18px;
+    }
+
+    .bots {
+      display: grid;
+      gap: 15px;
+    }
+
+    .bot {
+      background: linear-gradient(145deg, #191b22, #101116);
+      border: 1px solid #292c35;
+      border-radius: 15px;
+      padding: 22px;
+    }
+
+    .bot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+
+    .bot-name {
+      font-size: 19px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .bot-id {
+      color: #777e8c;
+      font-size: 12px;
+      margin-top: 7px;
+      direction: ltr;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      background: #252830;
+      color: #ccc;
+      white-space: nowrap;
+    }
+
+    .status.running {
+      background: #123323;
+      color: #65d99a;
+    }
+
+    .status.stopped {
+      background: #351b1b;
+      color: #ff8585;
+    }
+
+    .details {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      color: #9297a3;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .rename {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rename input {
+      flex: 1;
+      min-width: 180px;
+      background: #090a0e;
+      border: 1px solid #343740;
+      color: white;
+      padding: 12px;
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .rename input:focus {
+      border-color: #aeb4c0;
+    }
+
+    .save {
+      background: linear-gradient(135deg, #e4e4e4, #999da7);
+      color: #101116;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .save:hover {
+      filter: brightness(1.1);
+    }
+
+    .save:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .message {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #8fdca8;
+      min-height: 16px;
+    }
+
+    .empty, .loading, .error {
+      text-align: center;
+      padding: 35px 15px;
+      color: #9297a3;
+      background: #14161c;
+      border: 1px solid #292c35;
+      border-radius: 15px;
+      line-height: 2;
+    }
+
+    .error {
+      color: #ff9292;
+    }
+
+    footer {
+      text-align: center;
+      color: #626875;
+      font-size: 12px;
+      padding: 45px 0 15px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 15px;
+      }
+
+      header {
+        padding-top: 10px;
+      }
+
+      .welcome h1 {
+        font-size: 25px;
+      }
+
+      .bot {
+        padding: 17px;
+      }
+
+      .bot-top {
+        align-items: flex-start;
+      }
+
+      .rename {
+        flex-direction: column;
+      }
+
+      .rename button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <div class="logo">SILVER <span>HAT</span></div>
+      <button class="logout" id="logoutBtn">تسجيل الخروج</button>
+    </header>
+
+    <section class="welcome">
+      <h1>لوحة تحكم المالك</h1>
+      <p>مرحباً <strong id="username">...</strong>، يمكنك إدارة بوتاتك من هنا.</p>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <small>إجمالي البوتات</small>
+        <strong id="totalBots">-</strong>
+      </div>
+
+      <div class="stat">
+        <small>البوتات تعمل</small>
+        <strong id="runningBots">-</strong>
+      </div>
+
+      <div class="stat">
+        <small>البوتات متوقفة</small>
+        <strong id="stoppedBots">-</strong>
+      </div>
+    </section>
+
+    <h2 class="section-title">إدارة البوتات</h2>
+
+    <div id="bots" class="bots">
+      <div class="loading">جاري تحميل البوتات...</div>
+    </div>
+
+    <footer>
+      SILVER HAT © 2026 — OWNER CONTROL PANEL
+    </footer>
+
+  </div>
+
+  <script>
+    const botsContainer = document.getElementById("bots");
+
+    async function api(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options,
+        headers: {
+          ...(options.headers || {})
+        }
+      });
+
+      let data;
+
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error("تعذر قراءة استجابة الخادم");
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || "حدث خطأ في الطلب");
+      }
+
+      return data;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function statusInfo(state) {
+      const value = String(state || "unknown").toLowerCase();
+
+      if (value === "running") {
+        return { label: "يعمل", className: "running" };
+      }
+
+      if (["stopped", "offline", "exited"].includes(value)) {
+        return { label: "متوقف", className: "stopped" };
+      }
+
+      return { label: value, className: "" };
+    }
+
+    function renderBots(bots) {
+      document.getElementById("totalBots").textContent = bots.length;
+
+      const running = bots.filter(
+        bot => String(bot.state).toLowerCase() === "running"
+      ).length;
+
+      document.getElementById("runningBots").textContent = running;
+      document.getElementById("stoppedBots").textContent =
+        bots.length - running;
+
+      if (!bots.length) {
+        botsContainer.innerHTML =
+          '<div class="empty">لا توجد بوتات مرتبطة حالياً.</div>';
+        return;
+      }
+
+      botsContainer.innerHTML = bots.map((bot, index) => {
+        const status = statusInfo(bot.state);
+
+        return `
+          <article class="bot" data-id="${escapeHTML(bot.id)}">
+            <div class="bot-top">
+              <div>
+                <div class="bot-name">${escapeHTML(bot.name)}</div>
+                <div class="bot-id">ID: ${escapeHTML(bot.id)}</div>
+              </div>
+
+              <span class="status ${status.className}">
+                ${escapeHTML(status.label)}
+              </span>
+            </div>
+
+            <div class="details">
+              <span>الحساب: ${escapeHTML(bot.account)}</span>
+              <span>البيئة: ${escapeHTML(bot.runtime || "غير معروف")}</span>
+            </div>
+
+            <form class="rename" data-index="${index}">
+              <input
+                type="text"
+                maxlength="40"
+                required
+                value="${escapeHTML(bot.name)}"
+                aria-label="اسم البوت الجديد"
+                placeholder="اكتب الاسم الجديد"
+              >
+
+              <button class="save" type="submit">حفظ الاسم</button>
+            </form>
+
+            <div class="message" aria-live="polite"></div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".rename").forEach(form => {
+        form.addEventListener("submit", saveBotName);
+      });
+    }
+
+    async function saveBotName(event) {
+      event.preventDefault();
+
+      const form = event.currentTarget;
+      const card = form.closest(".bot");
+      const input = form.querySelector("input");
+      const button = form.querySelector("button");
+      const message = card.querySelector(".message");
+
+      const botId = card.dataset.id;
+      const name = input.value.trim();
+
+      if (!name || name.length > 40) {
+        message.textContent = "الاسم مطلوب ويجب ألا يتجاوز 40 حرفاً.";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "جاري الحفظ...";
+
+      try {
+        await api("/api/bots/name", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            bot_id: botId,
+            name
+          })
+        });
+
+        card.querySelector(".bot-name").textContent = name;
+        message.textContent = "تم حفظ الاسم بنجاح.";
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function loadDashboard() {
+      try {
+        const me = await api("/api/me");
+
+        if (!me.logged_in || me.role !== "owner") {
+          location.replace("/");
+          return;
+        }
+
+        document.getElementById("username").textContent =
+          me.username || "المالك";
+
+        const result = await api("/api/bots");
+
+        if (!result.success) {
+          throw new Error(result.error || "تعذر تحميل البوتات");
+        }
+
+        renderBots(result.bots || []);
+
+      } catch (error) {
+        if (error.message === "Unauthorized") {
+          location.replace("/");
+          return;
+        }
+
+        botsContainer.innerHTML =
+          `<div class="error">${escapeHTML(error.message)}</div>`;
+      }
+    }
+
+    document.getElementById("logoutBtn").addEventListener(
+      "click",
+      async () => {
+        const button = document.getElementById("logoutBtn");
+        button.disabled = true;
+
+        try {
+          await api("/auth/logout", {
+            method: "POST"
+          });
+
+          location.replace("/");
+        } catch {
+          button.disabled = false;
+          alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
+        }
+      }
+    );
+
+    loadDashboard();
+  </script>
+</body>
+</html>
