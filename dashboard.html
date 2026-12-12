@@ -298,6 +298,15 @@
       .link-actions button { flex: 1; }
     }
 
+    .activity-panel{margin-top:28px;padding:22px;border:1px solid #292c35;border-radius:15px;background:linear-gradient(145deg,#191b22,#101116)}
+    .activity-list{display:grid;gap:10px}
+    .activity-item{padding:13px;border:1px solid #292c35;border-radius:10px;background:#0d0f14;display:grid;gap:6px}
+    .activity-item strong{color:#e5e7eb;font-size:14px}
+    .activity-item small{color:#858c9a;direction:ltr;text-align:right}
+    .activity-item p{color:#b8bfcb;font-size:13px;overflow-wrap:anywhere}
+    .activity-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+    .activity-toolbar button{border:1px solid #454a56;background:#20232b;color:#eee;padding:9px 12px;border-radius:8px;cursor:pointer}
+
     footer {
       text-align: center;
       color: #626875;
@@ -384,6 +393,14 @@
       </form>
       <div class="link-message" id="linkMessage" aria-live="polite"></div>
       <div class="link-list" id="linkList"><div class="loading">جاري تحميل الروابط...</div></div>
+    </section>
+
+    <section class="activity-panel">
+      <div class="activity-toolbar">
+        <h2 class="section-title" style="margin:0">سجل النشاطات</h2>
+        <button type="button" id="refreshActivityBtn">تحديث السجل</button>
+      </div>
+      <div id="activityList" class="activity-list"><div class="loading">جاري تحميل النشاطات...</div></div>
     </section>
 
     <footer>
@@ -690,10 +707,47 @@
         event.currentTarget.reset();
         message.textContent = "تمت إضافة الرابط بنجاح.";
         await loadLinks();
+        await loadActivity();
       } catch (error) {
         message.textContent = error.message;
       } finally { button.disabled = false; }
     });
+
+    function activityLabel(action) {
+      const labels = {
+        bot_power: "التحكم في بوت",
+        rename_bot: "تغيير اسم بوت",
+        save_admin: "إضافة أو تعديل مشرف",
+        remove_admin: "حذف مشرف",
+        add_link: "إضافة رابط",
+        edit_link: "تعديل رابط",
+        delete_link: "حذف رابط"
+      };
+      return labels[action] || action || "نشاط";
+    }
+
+    async function loadActivity() {
+      const list = document.getElementById("activityList");
+      try {
+        const result = await api("/api/activity");
+        const logs = result.logs || [];
+        if (!logs.length) {
+          list.innerHTML = '<div class="empty">لا توجد نشاطات مسجلة حتى الآن.</div>';
+          return;
+        }
+        list.innerHTML = logs.map(item => {
+          const date = item.created_at ? new Date(item.created_at).toLocaleString("ar-SA") : "وقت غير متوفر";
+          return '<article class="activity-item"><strong>' + escapeHTML(activityLabel(item.action)) +
+            '</strong><p>' + escapeHTML(item.details || "—") +
+            '</p><small>' + escapeHTML(date) + ' · ID: ' + escapeHTML(item.actor_id) +
+            '</small></article>';
+        }).join("");
+      } catch (error) {
+        list.innerHTML = '<div class="error">' + escapeHTML(error.message) + '</div>';
+      }
+    }
+
+    document.getElementById("refreshActivityBtn").addEventListener("click", loadActivity);
 
     async function loadDashboard() {
       try {
