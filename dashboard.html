@@ -220,6 +220,18 @@
       min-height: 16px;
     }
 
+    .power-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+    .power-controls button{border:1px solid #3a3e49;background:#242731;color:#f1f1f1;padding:10px 17px;border-radius:9px;cursor:pointer;font-weight:700}
+    .power-controls button:disabled{opacity:.45;cursor:wait}
+    .power-controls .start-btn{background:#123323;border-color:#245d3d;color:#80e3a7}
+    .power-controls .stop-btn{background:#351b1b;border-color:#633333;color:#ff9999}
+    .power-controls .restart-btn{background:#332a16;border-color:#66532a;color:#f3d38b}
+    .power-message{margin-top:11px;color:#aeb7c5;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;min-height:18px}
+    .bot-toolbar{display:flex;justify-content:flex-end;margin:-8px 0 18px}
+    .refresh-bots{border:1px solid #343740;background:#191b21;color:#ddd;padding:9px 14px;border-radius:9px;cursor:pointer}
+    .refresh-bots:disabled{opacity:.5;cursor:wait}
+    @media(max-width:600px){.power-controls button{flex:1}}
+
     .empty, .loading, .error {
       text-align: center;
       padding: 35px 15px;
@@ -356,6 +368,7 @@
     </section>
 
     <h2 class="section-title">إدارة البوتات</h2>
+    <div class="bot-toolbar"><button type="button" class="refresh-bots" id="refreshBotsBtn">تحديث الحالات</button></div>
 
     <div id="bots" class="bots">
       <div class="loading">جاري تحميل البوتات...</div>
@@ -468,6 +481,14 @@
               <span>الحساب: ${escapeHTML(bot.account)}</span>
               <span>البيئة: ${escapeHTML(bot.runtime || "غير معروف")}</span>
             </div>
+            <div class="power-controls">
+              ${String(bot.state).toLowerCase() === "running"
+                ? `<button type="button" class="stop-btn" data-action="stop">إيقاف</button><button type="button" class="restart-btn" data-action="restart">إعادة التشغيل</button>`
+                : ["offline","stopped","exited"].includes(String(bot.state).toLowerCase())
+                  ? `<button type="button" class="start-btn" data-action="start">تشغيل</button>`
+                  : `<button type="button" disabled>الحالة: ${escapeHTML(status.label)}</button>`}
+            </div>
+            <div class="power-message" aria-live="polite"></div>
 
             <form class="rename" data-index="${index}">
               <input
@@ -490,7 +511,55 @@
       document.querySelectorAll(".rename").forEach(form => {
         form.addEventListener("submit", saveBotName);
       });
+      document.querySelectorAll(".power-controls button[data-action]").forEach(button => {
+        button.addEventListener("click", powerBot);
+      });
     }
+
+    async function powerBot(event) {
+      const button = event.currentTarget;
+      const card = button.closest(".bot");
+      const controls = card.querySelector(".power-controls");
+      const message = card.querySelector(".power-message");
+      const action = button.dataset.action;
+      const botId = card.dataset.id;
+      const labels = {start:"تشغيل",stop:"إيقاف",restart:"إعادة التشغيل"};
+      if (!confirm("هل تريد " + labels[action] + " هذا البوت؟")) return;
+      const buttons = [...controls.querySelectorAll("button")];
+      buttons.forEach(item => item.disabled = true);
+      message.textContent = "جاري " + labels[action] + " البوت...";
+      try {
+        const result = await api("/api/bots/power", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({bot_id:botId,action})
+        });
+        if (!result.success) throw new Error(result.error || "تعذر تنفيذ العملية");
+        const state = String(result.state || "unknown").toLowerCase();
+        const states = {running:"يعمل",offline:"متوقف",stopped:"متوقف",starting:"قيد التشغيل",stopping:"جارٍ الإيقاف",installing:"قيد التثبيت",unknown:"غير معروف"};
+        let summary = "تم إرسال طلب " + labels[action] + ". الحالة: " + (states[state] || state) + ".";
+        if (result.hint) summary += "\n" + result.hint;
+        if (Array.isArray(result.logs) && result.logs.length) summary += "\nآخر المخرجات:\n" + result.logs.slice(-5).join("\n");
+        await refreshBots();
+        const refreshed = [...document.querySelectorAll(".bot")].find(item => item.dataset.id === botId);
+        if (refreshed) refreshed.querySelector(".power-message").textContent = summary;
+      } catch (error) {
+        message.textContent = "تعذر تنفيذ العملية: " + error.message;
+        buttons.forEach(item => item.disabled = false);
+      }
+    }
+
+    async function refreshBots() {
+      const result = await api("/api/bots");
+      if (!result.success) throw new Error(result.error || "تعذر تحديث الحالات");
+      renderBots(result.bots || []);
+    }
+
+    document.getElementById("refreshBotsBtn").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      button.disabled = true; button.textContent = "جاري التحديث...";
+      try { await refreshBots(); } catch (error) { alert(error.message); }
+      finally { button.disabled = false; button.textContent = "تحديث الحالات"; }
+    });
 
     async function saveBotName(event) {
       event.preventDefault();
