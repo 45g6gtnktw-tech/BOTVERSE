@@ -191,6 +191,34 @@ async function logActivity(env, actorId, action, details = "") {
   ).bind(actorId, action, details).run();
 }
 
+async function controlHostingBot(env, botId, account, action) {
+  const keys = [env.BOT_HOSTING_API_KEY, env.BOT_HOSTING_API_KEY_2].filter(Boolean);
+  const key = keys[Number(account) - 1];
+
+  if (!key) throw new Error("Hosting account key unavailable");
+
+  const response = await fetch(
+    `https://bot-hosting.net/api/v1/deployments/${encodeURIComponent(botId)}/power`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ action, waitSeconds: action === "stop" ? 0 : 20 })
+    }
+  );
+
+  let data = {};
+  try { data = await response.json(); } catch {}
+
+  if (!response.ok || data.ok === false) {
+    throw new Error("Hosting control request failed");
+  }
+
+  return data;
+}
+
 async function fetchHostingBots(env) {
   const keys = [
     env.BOT_HOSTING_API_KEY,
@@ -493,6 +521,51 @@ export default {
             runtime: bot.runtime,
             account: bot.account
           }))
+        });
+      }
+
+      if (
+        url.pathname === "/api/bots/power" &&
+        request.method === "POST"
+      ) {
+        if (!validOrigin(request)) {
+          return json({ success: false, error: "Invalid origin" }, 403);
+        }
+
+        const actor = await authorize(request, env);
+        if (!actor || !["owner", "co_owner"].includes(actor.role)) {
+          return json({ success: false, error: "Unauthorized" }, 403);
+        }
+
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return json({ success: false, error: "Invalid request body" }, 400);
+        }
+
+        const botId = String(body.bot_id || "").trim();
+        const action = String(body.action || "").trim().toLowerCase();
+
+        if (!botId || botId.length > 100 ||
+            !["start", "stop", "restart"].includes(action)) {
+          return json({ success: false, error: "Invalid bot or action" }, 400);
+        }
+
+        const bots = await fetchHostingBots(env);
+        const bot = bots.find(item => item.id === botId);
+        if (!bot) {
+          return json({ success: false, error: "Bot not found" }, 404);
+        }
+
+        const result = await controlHostingBot(env, botId, bot.account, action);
+
+        return json({
+          success: true,
+          action,
+          state: result.state || "unknown",
+          hint: result.hint || null,
+          logs: Array.isArray(result.logs) ? result.logs.slice(-8) : []
         });
       }
 
