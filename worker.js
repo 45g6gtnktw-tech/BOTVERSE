@@ -712,6 +712,20 @@ export default {
       }
 
       if (
+        url.pathname === "/api/public/links" &&
+        request.method === "GET"
+      ) {
+        const result = await env.DB.prepare(
+          "SELECT id, title, url FROM site_links ORDER BY id DESC"
+        ).all();
+
+        return json({
+          success: true,
+          links: result.results || []
+        });
+      }
+
+      if (
         url.pathname === "/api/links" &&
         request.method === "GET"
       ) {
@@ -790,6 +804,58 @@ export default {
           title
         );
 
+        return json({ success: true });
+      }
+
+      if (
+        url.pathname.startsWith("/api/links/") &&
+        request.method === "PUT"
+      ) {
+        if (!validOrigin(request)) {
+          return json({ success: false }, 403);
+        }
+
+        const actor = await authorize(request, env, "manage_links");
+        if (!actor) {
+          return json({ success: false }, 403);
+        }
+
+        const id = Number(url.pathname.slice("/api/links/".length));
+        if (!Number.isSafeInteger(id) || id <= 0) {
+          return json({ success: false, error: "Invalid link ID" }, 400);
+        }
+
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return json({ success: false, error: "Invalid request body" }, 400);
+        }
+
+        const title = String(body.title || "").trim();
+        const link = String(body.url || "").trim();
+        let parsed;
+
+        try {
+          parsed = new URL(link);
+        } catch {
+          return json({ success: false, error: "Invalid URL" }, 400);
+        }
+
+        if (!title || title.length > 80 ||
+            !["https:", "http:"].includes(parsed.protocol)) {
+          return json({ success: false, error: "Invalid link" }, 400);
+        }
+
+        const updated = await env.DB.prepare(
+          "UPDATE site_links SET title = ?, url = ? WHERE id = ?"
+        ).bind(title, parsed.toString(), id).run();
+
+        if (!updated.meta?.changes) {
+          return json({ success: false, error: "Link not found" }, 404);
+        }
+
+        await logActivity(env, actor.discord_id, "edit_link", title);
         return json({ success: true });
       }
 
